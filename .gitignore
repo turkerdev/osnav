@@ -1,0 +1,10 @@
+# Extracted game datasets (bring your own Data.pk2 / Media.pk2)
+/data/
+/web/data/
+# Node
+node_modules/
+# Builds / OS noise
+/cli/bin/
+/site/.cloudflare/
+.DS_Store
+*.log

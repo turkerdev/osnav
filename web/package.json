@@ -1,0 +1,9 @@
+{
+  "name": "osnav-preview",
+  "private": true,
+  "type": "module",
+  "description": "OSNAV01 mesh preview + pathfinder demo (Go-baked; no JS baking).",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

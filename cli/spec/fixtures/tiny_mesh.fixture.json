@@ -1,0 +1,56 @@
+{
+  "format": "osnav-mesh-fixture-v1",
+  "version": "2026.12.24",
+  "file": "tiny_mesh.osnav",
+  "bytes": 1095,
+  "sha256": "676e362113d4b27891093b7bb8114389bafa33f7be00e854babe81bd57ed4d26",
+  "expectations": {
+    "world": {
+      "cells": 5,
+      "portals": 3,
+      "routeDistance": 20.11843137791642,
+      "bendRouteDistance": 22.589364762504793,
+      "disconnected": {
+        "from": {
+          "x": 2,
+          "y": 2
+        },
+        "to": {
+          "x": 44,
+          "y": 44
+        }
+      },
+      "teleports": {
+        "cities": [
+          {
+            "id": "a",
+            "name": "City A",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "id": "b",
+            "name": "City B",
+            "x": 44,
+            "y": 44
+          }
+        ],
+        "links": [
+          [
+            "a",
+            "b"
+          ]
+        ]
+      },
+      "manualEdgeDistance": 59.396969619669996
+    },
+    "cave": {
+      "id": "tiny_cave",
+      "region": 32769,
+      "cells": 3,
+      "portals": 1,
+      "routeDistance": 12.165525060596437,
+      "disconnectedDistance": 59.396969619669996
+    }
+  }
+}

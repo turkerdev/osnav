@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OSNAV · .osnav preview</title>
+    <meta name="description" content="OSNAV: Go-baked OSNAV01 navigation mesh preview, portal-state A* routing and live Go-compiled human fixes." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <polygon points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <g fill="currentColor">
+              <circle cx="16" cy="16" r="2.5" />
+              <circle cx="16" cy="8.9" r="1.5" />
+              <circle cx="22.1" cy="12.45" r="1.5" />
+              <circle cx="22.1" cy="19.55" r="1.5" />
+              <circle cx="16" cy="23.1" r="1.5" />
+              <circle cx="9.9" cy="19.55" r="1.5" />
+              <circle cx="9.9" cy="12.45" r="1.5" />
+            </g>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">OSNAV</span>
+            <span class="brand-sub">OSNAV01 mesh preview · Go-baked mesh + Go fix compiler</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="world-chip" id="worldChip">Loading .osnav…</span>
+          <button class="btn btn-accent" id="topFitBtn" type="button" title="Fit map (F)">
+            <span class="btn-glyph">⌖</span> Fit map
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stage" id="stage" data-tool="inspect">
+          <canvas id="map" aria-label="OSNAV01 navigation mesh preview"></canvas>
+
+          <div class="toolbar" id="toolbar" role="toolbar" aria-label="Map tools">
+            <button class="tool-btn" id="toolInspect" data-tool="inspect" type="button" title="Inspect (V)" aria-label="Inspect">
+              <svg viewBox="0 0 24 24"><path d="M5 3l13 8.2-5.7 1.5 2.5 6.1-2.6 1.1-2.4-6.2L5 17z" /></svg>
+            </button>
+            <span class="toolbar-sep"></span>
+            <button class="tool-btn" id="toolA" data-tool="start" type="button" title="Pick start A (S)" aria-label="Pick start">
+              <svg viewBox="0 0 24 24"><path d="M6 21V4" /><path d="M6 5h11l-2.6 3.5L17 12H6" /></svg>
+            </button>
+            <button class="tool-btn" id="toolB" data-tool="goal" type="button" title="Pick goal B (G)" aria-label="Pick goal">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+            </button>
+            <span class="toolbar-sep"></span>
+            <button class="tool-btn" id="toolAddDot" data-tool="addNode" type="button" title="Add fix point (M)" aria-label="Add fix point">
+              <svg viewBox="0 0 24 24"><path d="M12 3l6.5 9L12 21l-6.5-9z" /><path d="M12 8.6v6.8M8.6 12h6.8" /></svg>
+            </button>
+            <button class="tool-btn" id="toolBlockDot" data-tool="blockNode" type="button" title="Block / restore cell (N)" aria-label="Block or restore cell">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M6.6 17.4l10.8-10.8" /></svg>
+            </button>
+            <button class="tool-btn" id="toolCut" data-tool="edge" type="button" title="Cut / restore portal (E)" aria-label="Cut or restore portal">
+              <svg viewBox="0 0 24 24">
+                <circle cx="5" cy="19" r="2.2" /><circle cx="19" cy="5" r="2.2" />
+                <path d="M7.2 16.8l2.9-2.9M13.9 10.1l2.9-2.9" />
+                <path d="M10.4 10.4l3.2 3.2M13.6 10.4l-3.2 3.2" />
+              </svg>
+            </button>
+            <button class="tool-btn" id="toolLink" data-tool="link" type="button" title="Link points (L)" aria-label="Link points">
+              <svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.2" /><circle cx="19" cy="5" r="2.2" /><path d="M7.1 16.9l9.8-9.8" /></svg>
+            </button>
+            <button class="tool-btn" id="toolClearArea" data-tool="clearArea" type="button" title="Clear area (C)" aria-label="Clear area">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3" /><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6" />
+              </svg>
+            </button>
+            <button class="tool-btn" id="toolObstacle" data-tool="obstacle" type="button" title="Fixed obstacle polygon (O)" aria-label="Fixed obstacle polygon">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3l7.5 4.3v9.4L12 21l-7.5-4.3V7.3z" /><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6" />
+              </svg>
+            </button>
+            <button class="tool-btn" id="toolOpenArea" data-tool="openArea" type="button" title="Open collision / walkable polygon (U)" aria-label="Open collision polygon">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3l7.5 4.3v9.4L12 21l-7.5-4.3V7.3z" /><path d="M8.4 12.1l2.5 2.5 4.7-4.9" />
+              </svg>
+            </button>
+            <span class="toolbar-sep"></span>
+            <button class="tool-btn" id="undoBtn" type="button" title="Undo (Ctrl/⌘ + Z)" aria-label="Undo" disabled>
+              <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
+            </button>
+            <button class="tool-btn" id="redoBtn" type="button" title="Redo (Ctrl/⌘ + Shift + Z)" aria-label="Redo" disabled>
+              <svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5" /><path d="M20 9H10a6 6 0 0 0 0 12h3" /></svg>
+            </button>
+          </div>
+
+          <div class="view-options">
+            <div class="chips" id="layerChips" role="group" aria-label="Map layers">
+              <label class="chip"><input type="checkbox" id="showDots" checked /><span>Cells</span></label>
+              <label class="chip"><input type="checkbox" id="showEdges" checked /><span>Portals</span></label>
+              <label class="chip" id="collisionChip" title="Object and terrain collision footprints from extracted world sectors"><input type="checkbox" id="showCollisions" checked /><span>Collisions</span></label>
+              <label class="chip"><input type="checkbox" id="showEdits" checked /><span>Edits</span></label>
+              <label class="chip"><input type="checkbox" id="showDraft" checked /><span>Draft</span></label>
+              <label class="chip" title="Web-only simulated teleport network (city gates + dungeon floor pads; not stored in .osnav)"><input type="checkbox" id="showTeleports" checked /><span>Teleports</span></label>
+              <label class="chip" title="Web-only simulated ferry network (not stored in .osnav)"><input type="checkbox" id="showFerries" checked /><span>Ferries</span></label>
+            </div>
+            <div class="zoom-box">
+              <button class="zoom-btn" id="zoomOutBtn" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
+              <span class="zoom-readout" id="zoomReadout">— px/m</span>
+              <button class="zoom-btn" id="zoomInBtn" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
+              <button class="zoom-btn zoom-fit" id="fitBtn" type="button" title="Fit map (F)">Fit</button>
+            </div>
+          </div>
+
+          <div class="toast" id="toast" hidden></div>
+          <div class="tooltip" id="tooltip" hidden></div>
+
+          <div class="hint-bar" id="hint">
+            <span class="hint-text" id="hintText">Drag to pan · wheel to zoom · tools: V S G A N E L C O · Esc returns to Inspect</span>
+            <span class="hint-area" id="areaWrap" hidden>
+              <label for="areaRadius">Radius</label>
+              <input id="areaRadius" type="range" min="6" max="40" step="1" value="16" />
+              <output id="areaRadiusOut">16 m</output>
+            </span>
+            <span class="hint-readout" id="cursorReadout">move over the map</span>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="Controls and statistics">
+          <section class="world-switch" id="worldSwitch" role="tablist" aria-label="Map">
+            <button class="world-btn" type="button" data-world="world" role="tab" aria-selected="true">
+              <span class="world-btn-title">Silkroad <span class="world-badge">whole map</span></span>
+              <span class="world-btn-sub">game world · 374 Go-baked chunks</span>
+            </button>
+            <button class="world-btn" type="button" data-world="caves" role="tab" aria-selected="false">
+              <span class="world-btn-title">Caves <span class="world-badge">dungeons</span></span>
+              <span class="world-btn-sub">27 cave meshes · DOF + BMS navmesh</span>
+            </button>
+          </section>
+
+          <section class="card" id="caveCard">
+            <div class="card-head">
+              <h2>Map / Dungeon</h2>
+              <span class="badge" id="caveBadge">—</span>
+            </div>
+            <label class="cave-picker" for="mapSelect">
+              <span>View</span>
+              <select id="mapSelect"></select>
+            </label>
+            <div class="floor-picker" id="floorPicker" hidden>
+              <span>Floor</span>
+              <div class="floor-buttons" id="floorButtons" role="group" aria-label="Dungeon floor"></div>
+            </div>
+            <p class="card-note" id="mapNote">Loading map…</p>
+          </section>
+
+          <section class="card" id="routeCard">
+            <div class="card-head">
+              <h2>Route</h2>
+              <span class="badge" id="routeBadge">idle</span>
+            </div>
+            <div class="endpoints">
+              <button class="endpoint endpoint-a" id="startBtn" type="button" title="Pick start on the map (S)">
+                <span class="endpoint-dot">A</span>
+                <span class="endpoint-body">
+                  <span class="endpoint-label">Start</span>
+                  <span class="endpoint-coord" id="startCoord">—</span>
+                </span>
+              </button>
+              <button class="swap-btn" id="swapBtn" type="button" title="Swap start and goal" aria-label="Swap start and goal">⇄</button>
+              <button class="endpoint endpoint-b" id="goalBtn" type="button" title="Pick goal on the map (G)">
+                <span class="endpoint-dot">B</span>
+                <span class="endpoint-body">
+                  <span class="endpoint-label">Goal</span>
+                  <span class="endpoint-coord" id="goalCoord">—</span>
+                </span>
+              </button>
+            </div>
+            <div class="route-stats" id="routeStats"></div>
+            <div class="route-note" id="routeInfo">Pick A and B on the map to run a simple path search over the OSNAV01 mesh.</div>
+            <div class="card-actions">
+              <button class="btn btn-ghost" id="playBtn" type="button" disabled><span class="btn-glyph">▶</span> Play route</button>
+              <button class="btn btn-ghost" id="clearBtn" type="button">Clear A/B</button>
+            </div>
+          </section>
+
+          <section class="card" id="fixCard">
+            <div class="card-head">
+              <h2>Human fixes <span class="count-pill" id="fixCount">0</span></h2>
+              <button class="btn btn-ghost btn-sm" id="exportFixesBtn" type="button" title="Export fix overlay JSON">Export</button>
+            </div>
+            <p class="card-note">
+              Fixes are an overlay keyed by mesh cell and portal ids (cave ops carry a floor tag). Every edit is compiled by the Go server's <code>/api/mesh/fixes</code> and saved in <code>patches.json</code>.
+            </p>
+            <div id="fixInfo" class="card-note">No fixes. Pick an edit tool above and click the map; the Go server compiles fixes and returns the overlay.</div>
+            <div id="fixStats" class="route-stats"></div>
+            <ul class="patch-list" id="fixList"></ul>
+            <div class="card-actions">
+              <button class="btn btn-ghost btn-sm" id="importFixesBtn" type="button">Import JSON</button>
+              <button class="btn btn-ghost btn-sm" id="resetFixesBtn" type="button">Clear all fixes</button>
+              <input id="fixFile" type="file" accept=".json,application/json" hidden />
+            </div>
+          </section>
+
+          <section class="card" id="formatCard">
+            <div class="card-head">
+              <h2>.osnav file</h2>
+              <span class="badge" id="fileBadge">loading .osnav…</span>
+            </div>
+            <div id="formatInfo" class="kv"></div>
+            <p class="card-note">
+              Preview and routing run in JS over the Go-baked <code>OSNAV01</code> rectangular mesh binary. World mesh chunks and cave blobs are decoded lazily from the <code>.osnav</code> file; no JS baking.
+            </p>
+          </section>
+
+          <section class="card" id="exportCard">
+            <div class="card-head">
+              <h2>Ship to engine</h2>
+              <span class="muted" id="exportFileTag">navigation_mesh.osnav</span>
+            </div>
+            <p class="card-note" id="exportNote">Download the Go-baked .osnav or export fix ops as JSON for Go.</p>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="downloadOsnavBtn" type="button">Download .osnav</button>
+              <button class="btn btn-ghost" id="exportFixesBtn2" type="button">Export fixes JSON</button>
+            </div>
+            <div class="export-meta" id="exportMeta">Live fixes auto-save; /api/mesh/export rebuilds the OSNAV01 mesh with fixes baked in.</div>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="src/preview.js"></script>
+  </body>
+</html>
